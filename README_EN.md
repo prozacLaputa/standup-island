@@ -20,12 +20,13 @@ Everything runs locally. The app has no network access, collects no data, and do
 
 ## Features
 
-- Animated, auto-dismissing top-screen reminder
+- Animated top-screen reminder with configurable visibility
 - An original water-droplet companion named Xiao Di
 - Rotating hydration, movement, and shoulder-relaxation prompts
 - System, light, and dark appearance options
 - Configurable interval, weekdays, and daily active hours
 - Defaults to Monday–Friday, 09:00–21:00, every 60 minutes
+- Reminders stay for 60 seconds by default, can be adjusted from 15–300 seconds, or kept visible until clicked
 - Reminder slots stay anchored to the active-hours start; previews and button clicks never shift the cadence
 - Complete now or snooze for 10 minutes
 - Keeps a due reminder while the Mac is locked, the display is asleep, or the system is sleeping, then catches up once within 30 minutes
@@ -47,7 +48,7 @@ Everything runs locally. The app has no network access, collects no data, and do
 
 ## Install
 
-1. Download `StandUpIsland-v1.0.0-macos-arm64.zip` from the [latest Release](https://github.com/prozacLaputa/standup-island/releases/latest).
+1. Download `StandUpIsland-v1.1.0-macos-arm64.zip` from the [latest Release](https://github.com/prozacLaputa/standup-island/releases/latest).
 2. Unzip it and drag “起身岛.app” into Applications.
 3. On first launch, right-click the app in Finder and choose Open.
 
@@ -56,7 +57,7 @@ The public build is ad-hoc signed and not yet notarized with an Apple Developer 
 ## Usage
 
 1. Launch the app and find the droplet icon in the menu bar.
-2. Open Settings to choose the interval, active days, hours, and appearance.
+2. Open Settings to choose the interval, reminder visibility, active days, hours, and appearance. You can also keep reminders visible until you act.
 3. Use “Test Dynamic Island” for a preview that does not change the real schedule.
 4. When a reminder appears, mark it complete or snooze for 10 minutes; snoozing does not shift the next regular slot.
 5. If a reminder becomes due while the Mac is locked or asleep, the app catches up once when you return within 30 minutes. Older reminders are skipped.

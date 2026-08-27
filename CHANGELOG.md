@@ -7,6 +7,23 @@
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-08-27
+
+### 新增
+
+- 提醒停留时间设置，可在 15–300 秒之间按 15 秒步进调整。
+- “保持显示，直到点击按钮”模式，适合需要明确确认的提醒场景。
+
+### 变更
+
+- 自动关闭的默认停留时间由 24 秒延长至 60 秒。
+- 放大完成、关闭预览和“10 分钟后”按钮的点击区域。
+- 设置窗口改为可滚动布局，容纳新增选项并保持原有设置可用。
+
+### 修复
+
+- 展示偏好变化不再触发正式提醒排期重算。
+
 ## [1.0.0] - 2026-08-27
 
 ### 新增
@@ -28,5 +45,6 @@
 - 提醒时间改为锚定生效起点的固定时间槽，避免测试、完成或延后操作把后续提醒整体顺延。
 - 测试预览与正式排期隔离；超过 30 分钟的旧提醒会跳过且不会积压。
 
-[Unreleased]: https://github.com/prozacLaputa/standup-island/compare/v1.0.0...HEAD
+[Unreleased]: https://github.com/prozacLaputa/standup-island/compare/v1.1.0...HEAD
+[1.1.0]: https://github.com/prozacLaputa/standup-island/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/prozacLaputa/standup-island/releases/tag/v1.0.0

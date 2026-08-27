@@ -10,6 +10,8 @@ final class AppSettings: ObservableObject {
         static let startMinuteOfDay = "startMinuteOfDay"
         static let endMinuteOfDay = "endMinuteOfDay"
         static let appearance = "appearance"
+        static let reminderDisplaySeconds = "reminderDisplaySeconds"
+        static let staysVisibleUntilAction = "staysVisibleUntilAction"
     }
 
     private let defaults: UserDefaults
@@ -58,6 +60,17 @@ final class AppSettings: ObservableObject {
         }
     }
 
+    @Published var reminderDisplaySeconds: Int {
+        didSet {
+            reminderDisplaySeconds = min(max(reminderDisplaySeconds, 15), 300)
+            save()
+        }
+    }
+
+    @Published var staysVisibleUntilAction: Bool {
+        didSet { save() }
+    }
+
     init(defaults: UserDefaults = .standard) {
         self.defaults = defaults
 
@@ -68,6 +81,8 @@ final class AppSettings: ObservableObject {
             startMinuteOfDay = ReminderSchedule.default.startMinuteOfDay
             endMinuteOfDay = ReminderSchedule.default.endMinuteOfDay
             appearance = .system
+            reminderDisplaySeconds = 60
+            staysVisibleUntilAction = false
         } else {
             isEnabled = defaults.bool(forKey: Key.isEnabled)
             intervalMinutes = max(defaults.integer(forKey: Key.intervalMinutes), 5)
@@ -80,6 +95,10 @@ final class AppSettings: ObservableObject {
             appearance = AppAppearance(
                 rawValue: defaults.string(forKey: Key.appearance) ?? "system"
             ) ?? .system
+            reminderDisplaySeconds = defaults.object(forKey: Key.reminderDisplaySeconds) == nil
+                ? 60
+                : min(max(defaults.integer(forKey: Key.reminderDisplaySeconds), 15), 300)
+            staysVisibleUntilAction = defaults.bool(forKey: Key.staysVisibleUntilAction)
         }
     }
 
@@ -89,6 +108,13 @@ final class AppSettings: ObservableObject {
             activeWeekdays: activeWeekdays,
             startMinuteOfDay: startMinuteOfDay,
             endMinuteOfDay: endMinuteOfDay
+        )
+    }
+
+    var displayPolicy: ReminderDisplayPolicy {
+        ReminderDisplayPolicy(
+            durationSeconds: reminderDisplaySeconds,
+            staysVisibleUntilAction: staysVisibleUntilAction
         )
     }
 
@@ -102,12 +128,18 @@ final class AppSettings: ObservableObject {
     }
 
     private func saveAndNotify() {
+        save()
+        onChange?()
+    }
+
+    private func save() {
         defaults.set(isEnabled, forKey: Key.isEnabled)
         defaults.set(intervalMinutes, forKey: Key.intervalMinutes)
         defaults.set(activeWeekdays.sorted(), forKey: Key.activeWeekdays)
         defaults.set(startMinuteOfDay, forKey: Key.startMinuteOfDay)
         defaults.set(endMinuteOfDay, forKey: Key.endMinuteOfDay)
         defaults.set(appearance.rawValue, forKey: Key.appearance)
-        onChange?()
+        defaults.set(reminderDisplaySeconds, forKey: Key.reminderDisplaySeconds)
+        defaults.set(staysVisibleUntilAction, forKey: Key.staysVisibleUntilAction)
     }
 }

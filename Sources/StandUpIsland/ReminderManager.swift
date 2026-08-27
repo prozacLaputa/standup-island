@@ -146,6 +146,7 @@ final class ReminderManager: ObservableObject {
             message: currentMessage,
             appearance: settings.appearance,
             isPreview: isPreview,
+            autoDismissAfter: settings.displayPolicy.autoDismissDelay,
             onComplete: {},
             onSnooze: { [weak self] in
                 guard !isPreview else { return }

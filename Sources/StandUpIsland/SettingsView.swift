@@ -15,76 +15,105 @@ struct SettingsView: View {
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 16) {
-            hero
+        ScrollView {
+            VStack(alignment: .leading, spacing: 16) {
+                hero
 
-            SettingsCard(
-                title: "外观",
-                subtitle: "灵动岛和设置界面会一起切换"
-            ) {
-                Picker("外观", selection: $settings.appearance) {
-                    ForEach(AppAppearance.allCases) { appearance in
-                        Text(appearance.title).tag(appearance)
-                    }
-                }
-                .labelsHidden()
-                .pickerStyle(.segmented)
-            }
-
-            SettingsCard(
-                title: "提醒节奏",
-                subtitle: manager.nextReminderText
-            ) {
-                VStack(spacing: 14) {
-                    Toggle("启用定时提醒", isOn: $settings.isEnabled)
-
-                    Divider()
-
-                    HStack {
-                        Label("提醒间隔", systemImage: "timer")
-                        Spacer()
-                        Stepper(
-                            "\(settings.intervalMinutes) 分钟",
-                            value: $settings.intervalMinutes,
-                            in: 5...240,
-                            step: 5
-                        )
-                        .frame(width: 164)
-                    }
-                }
-            }
-
-            SettingsCard(
-                title: "生效时间",
-                subtitle: "默认工作日 09:00–21:00"
-            ) {
-                VStack(alignment: .leading, spacing: 16) {
-                    HStack(spacing: 8) {
-                        ForEach(weekdays, id: \.value) { weekday in
-                            weekdayButton(weekday)
+                SettingsCard(
+                    title: "外观",
+                    subtitle: "灵动岛和设置界面会一起切换"
+                ) {
+                    Picker("外观", selection: $settings.appearance) {
+                        ForEach(AppAppearance.allCases) { appearance in
+                            Text(appearance.title).tag(appearance)
                         }
                     }
+                    .labelsHidden()
+                    .pickerStyle(.segmented)
+                }
 
-                    Divider()
+                SettingsCard(
+                    title: "提醒节奏",
+                    subtitle: manager.nextReminderText
+                ) {
+                    VStack(alignment: .leading, spacing: 14) {
+                        Toggle("启用定时提醒", isOn: $settings.isEnabled)
 
-                    HStack(spacing: 12) {
-                        timePicker(
-                            title: "开始",
-                            systemImage: "sunrise.fill",
-                            keyPath: \AppSettings.startMinuteOfDay
+                        Divider()
+
+                        HStack {
+                            Label("提醒间隔", systemImage: "timer")
+                            Spacer()
+                            Stepper(
+                                "\(settings.intervalMinutes) 分钟",
+                                value: $settings.intervalMinutes,
+                                in: 5...240,
+                                step: 5
+                            )
+                            .frame(width: 164)
+                        }
+
+                        Divider()
+
+                        Toggle(
+                            "保持显示，直到点击按钮",
+                            isOn: $settings.staysVisibleUntilAction
                         )
-                        timePicker(
-                            title: "结束",
-                            systemImage: "moon.stars.fill",
-                            keyPath: \AppSettings.endMinuteOfDay
-                        )
+
+                        if !settings.staysVisibleUntilAction {
+                            HStack {
+                                Label("停留时间", systemImage: "hourglass")
+                                Spacer()
+                                Stepper(
+                                    "\(settings.reminderDisplaySeconds) 秒",
+                                    value: $settings.reminderDisplaySeconds,
+                                    in: 15...300,
+                                    step: 15
+                                )
+                                .frame(width: 164)
+                            }
+                        }
+
+                        Text(settings.staysVisibleUntilAction
+                            ? "提醒会一直停留，点击完成或“10 分钟后”才会收起。"
+                            : "默认停留 60 秒；可在 15–300 秒之间调整。")
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
                     }
                 }
-            }
 
-            reminderPreview
+                SettingsCard(
+                    title: "生效时间",
+                    subtitle: "默认工作日 09:00–21:00"
+                ) {
+                    VStack(alignment: .leading, spacing: 16) {
+                        HStack(spacing: 8) {
+                            ForEach(weekdays, id: \.value) { weekday in
+                                weekdayButton(weekday)
+                            }
+                        }
+
+                        Divider()
+
+                        HStack(spacing: 12) {
+                            timePicker(
+                                title: "开始",
+                                systemImage: "sunrise.fill",
+                                keyPath: \AppSettings.startMinuteOfDay
+                            )
+                            timePicker(
+                                title: "结束",
+                                systemImage: "moon.stars.fill",
+                                keyPath: \AppSettings.endMinuteOfDay
+                            )
+                        }
+                    }
+                }
+
+                reminderPreview
+            }
+            .padding(24)
         }
-        .padding(24)
         .frame(width: 600, height: 720)
         .background(Color(nsColor: .windowBackgroundColor))
         .tint(Color(red: 0.13, green: 0.64, blue: 0.82))

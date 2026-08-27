@@ -88,6 +88,29 @@ final class ReminderScheduleTests: XCTestCase {
         XCTAssertEqual(decision, .skip)
     }
 
+    func testReminderCanStayVisibleUntilTheUserActs() {
+        let policy = ReminderDisplayPolicy(
+            durationSeconds: 60,
+            staysVisibleUntilAction: true
+        )
+
+        XCTAssertNil(policy.autoDismissDelay)
+    }
+
+    func testReminderDisplayDurationIsKeptWithinTheSupportedRange() {
+        let tooShort = ReminderDisplayPolicy(
+            durationSeconds: 0,
+            staysVisibleUntilAction: false
+        )
+        let tooLong = ReminderDisplayPolicy(
+            durationSeconds: 600,
+            staysVisibleUntilAction: false
+        )
+
+        XCTAssertEqual(tooShort.autoDismissDelay, 15)
+        XCTAssertEqual(tooLong.autoDismissDelay, 300)
+    }
+
     private func date(
         _ year: Int,
         _ month: Int,

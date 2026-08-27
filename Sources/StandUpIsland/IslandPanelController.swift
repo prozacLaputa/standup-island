@@ -16,6 +16,7 @@ final class IslandPanelController {
         message: ReminderMessage,
         appearance: AppAppearance,
         isPreview: Bool,
+        autoDismissAfter: TimeInterval?,
         onComplete: @escaping () -> Void,
         onSnooze: @escaping () -> Void
     ) {
@@ -40,7 +41,7 @@ final class IslandPanelController {
         panel.appearance = appearance.nsAppearance
         panel.contentView = NSHostingView(rootView: view)
 
-        let expandedSize = NSSize(width: 452, height: 138)
+        let expandedSize = NSSize(width: 488, height: 138)
         let compactSize = NSSize(width: 156, height: 31)
         let expandedFrame = frame(for: expandedSize)
         let compactFrame = NSRect(
@@ -61,11 +62,16 @@ final class IslandPanelController {
             panel.animator().alphaValue = 1
         }
 
-        let workItem = DispatchWorkItem { [weak self] in
-            Task { @MainActor in self?.dismiss() }
+        if let autoDismissAfter {
+            let workItem = DispatchWorkItem { [weak self] in
+                Task { @MainActor in self?.dismiss() }
+            }
+            autoDismissWorkItem = workItem
+            DispatchQueue.main.asyncAfter(
+                deadline: .now() + autoDismissAfter,
+                execute: workItem
+            )
         }
-        autoDismissWorkItem = workItem
-        DispatchQueue.main.asyncAfter(deadline: .now() + 24, execute: workItem)
     }
 
     func dismiss() {
@@ -195,31 +201,39 @@ private struct IslandReminderView: View {
 
                 VStack(spacing: 7) {
                     if isPreview {
-                        Button("关闭预览", action: onComplete)
+                        Button(action: onComplete) {
+                            Text("关闭预览")
+                                .frame(minWidth: 92)
+                        }
                             .buttonStyle(.borderedProminent)
                             .tint(accent)
-                            .controlSize(.small)
+                            .controlSize(.regular)
 
                         Text("不改变正式排期")
                             .font(.system(size: 9.5, weight: .medium))
                             .foregroundStyle(secondaryText)
                     } else {
-                        Button(completionTitle, action: onComplete)
+                        Button(action: onComplete) {
+                            Text(completionTitle)
+                                .frame(minWidth: 92)
+                        }
                             .buttonStyle(.borderedProminent)
                             .tint(accent)
-                            .controlSize(.small)
+                            .controlSize(.regular)
 
                         Button(action: onSnooze) {
                             Label("10 分钟后", systemImage: "clock.arrow.circlepath")
-                                .font(.system(size: 10.5, weight: .medium))
+                                .font(.system(size: 12, weight: .medium))
+                                .frame(minWidth: 92)
                         }
-                        .buttonStyle(.plain)
-                        .foregroundStyle(secondaryText)
+                        .buttonStyle(.bordered)
+                        .controlSize(.regular)
+                        .tint(secondaryText)
                     }
                 }
             }
             .padding(.horizontal, 16)
-            .frame(width: 444, height: 116)
+            .frame(width: 480, height: 116)
             .background {
                 if colorScheme == .dark {
                     RoundedRectangle(cornerRadius: 30, style: .continuous)
@@ -253,7 +267,7 @@ private struct IslandReminderView: View {
             }
             .padding(.top, 14)
         }
-        .frame(width: 452, height: 138, alignment: .top)
+        .frame(width: 488, height: 138, alignment: .top)
         .onAppear {
             withAnimation(.spring(response: 0.6, dampingFraction: 0.58).delay(0.14)) {
                 mascotOffset = 0
